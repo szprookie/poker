@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><style>
+body { background: #333; margin: 0; display: flex; }
+iframe { width: 50%; height: 98vh; border: 2px solid red; }
+#out { position: fixed; top: 0; left: 0; color: #0f0; background: #000; z-index: 99; font-size: 12px; white-space: pre; }
+</style></head>
+<body>
+<div id="out">加载中…</div>
+<iframe id="f1" src="/"></iframe>
+<iframe id="f2" src="/"></iframe>
+<script>
+var out = [];
+function log(m) { out.push(m); document.getElementById('out').textContent = out.join('\n'); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+async function waitFor(fn, timeout) {
+  var t0 = Date.now();
+  while (!fn()) {
+    if (Date.now() - t0 > (timeout || 5000)) return false;
+    await sleep(100);
+  }
+  return true;
+}
+window.onerror = function (m) { log('JSERROR: ' + m); };
+
+(async function () {
+  await sleep(1500);
+  var w1 = document.getElementById('f1').contentWindow;
+  var w2 = document.getElementById('f2').contentWindow;
+  log('f1 eval可用: ' + (typeof w1.eval) + ', createRoom: ' + (typeof w1.createRoom) + ', WebSocket: ' + (typeof w1.WebSocket));
+  // 玩家A 建房
+  w1.document.getElementById('name-input').value = '张三';
+  w1.eval('createRoom()');
+  await waitFor(() => !!w1.roomCode);
+  var code = w1.roomCode;
+  log('房间码: ' + code);
+  if (!code) { log('FAIL: 没拿到房间码'); }
+  // 玩家B 加入
+  w2.document.getElementById('name-input').value = '李四';
+  w2.document.getElementById('code-input').value = code;
+  w2.eval('joinRoom()');
+  await waitFor(() => !!w2.roomCode);
+  log('B加入: ' + (w2.roomCode === code ? 'OK' : 'FAIL'));
+  // 开局
+  w1.eval('sendStart()');
+  await waitFor(() => w1.state && w1.state.stage === 'preflop');
+  log('A stage: ' + w1.state.stage);
+  log('A 看到自己底牌: ' + (w1.state.players.find(p => p.id === w1.myId).hand[0] !== '??' ? 'OK' : 'FAIL'));
+  log('A 看不到B底牌: ' + (w1.state.players.find(p => p.id !== w1.myId).hand[0] === '??' ? 'OK' : 'FAIL'));
+  log('B 看到自己底牌: ' + (w2.state.players.find(p => p.id === w2.myId).hand[0] !== '??' ? 'OK' : 'FAIL'));
+  // 轮流行动几轮
+  for (var i = 0; i < 12; i++) {
+    await sleep(200);
+    var st = w1.state;
+    if (!st || st.stage === 'lobby') break;
+    var tp = st.players[st.currentTurn];
+    if (!tp) continue;
+    var w = tp.id === w1.myId ? w1 : w2;
+    var meSt = st.players.find(p => p.id === tp.id);
+    var toCall = st.currentBet - meSt.bet;
+    w.eval(toCall > 0 ? "act('call')" : "act('check')");
+  }
+  await sleep(400);
+  log('打完stage: ' + w1.state.stage);
+  log('赢家横幅: ' + (w1.document.getElementById('win-banner').textContent ? 'OK' : '(无)'));
+  log('筹码守恒: ' + (w1.state.players.reduce((s, p) => s + p.chips, 0) === 2000 ? 'OK' : 'FAIL'));
+  log('DONE');
+})();
+</script>
+</body>
+</html>

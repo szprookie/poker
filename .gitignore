@@ -1,0 +1,17 @@
+node_modules/
+logs/
+*.log
+*.jsonl
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.cloudflared/
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+# 本机公网隧道启动脚本
+/start.bat
+/公网开局.bat

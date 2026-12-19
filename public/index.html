@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>德州扑克 · 好友对战</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 大厅 -->
+  <div id="lobby">
+    <h1>♠ 德州扑克 <span class="sub">好友对战</span></h1>
+    <div class="lobby-box">
+      <input id="name-input" maxlength="8" placeholder="你的昵称">
+      <div class="btn-row">
+        <button class="primary" onclick="createRoom()">创建房间</button>
+      </div>
+      <div class="btn-row">
+        <input id="code-input" maxlength="4" placeholder="房间码">
+        <button onclick="joinRoom()">加入房间</button>
+      </div>
+      <div id="lobby-msg"></div>
+    </div>
+  </div>
+
+  <!-- 牌桌 -->
+  <div id="table-screen" style="display:none">
+    <header id="table-header">
+      <strong><i>♠</i> 德州扑克</strong>
+      <span>房间 <b id="room-code"></b></span>
+      <span id="stage-label"></span>
+      <button id="btn-history" onclick="toggleHistory()">战绩</button>
+      <button class="danger" id="btn-leave" onclick="leaveRoom()">离开房间</button>
+    </header>
+    <div id="history-panel" style="display:none">
+      <div class="hist-head"><b>📜 历史牌局</b><button onclick="toggleHistory()">关闭 ✕</button></div>
+      <div id="history-list"></div>
+    </div>
+    <div id="table-wrap">
+      <div id="table">
+        <div class="felt"></div><div class="mark">♠　HOLD&#8217;EM　♠</div><div id="pot-center"></div>
+        <div id="board"></div>
+        <div id="seats"></div>
+      </div>
+      <div id="chat">
+        <h3>牌局动态 <small> / 聊天</small></h3><div id="chat-log"></div>
+        <div id="chat-input-row">
+          <input id="chat-input" placeholder="聊天…" maxlength="100">
+          <button onclick="sendChat()">发</button>
+        </div>
+      </div>
+    </div>
+    <div id="controls">
+      <div id="win-banner" aria-live="polite"></div>
+      <div class="status"><span id="ctrl-msg" role="status"></span><b id="turn-countdown"></b>
+        <button id="btn-timebank" onclick="useTimeBank()">加时</button>
+      </div>
+      <div id="watch" hidden></div><div id="betting" hidden>
+        <div class="sizing">
+          <div id="presets" aria-label="按跟注后底池计算加注">
+            <button data-part="0">最小</button><button data-part="0.3333333333333333">⅓ 池</button>
+            <button data-part="0.5">半池</button><button data-part="0.6666666666666666">⅔ 池</button>
+            <button data-part="1">满池</button>
+          </div>
+          <input type="range" id="slider" aria-label="下注总额" step="1">
+          <label>到 <input type="number" inputmode="numeric" id="raise-amount" step="1" aria-label="下注总额"></label>
+        </div>
+        <div id="actions">
+          <button class="danger" id="btn-fold" onclick="act('fold')">弃牌</button>
+          <button id="btn-check" onclick="act('check')">过牌</button>
+          <button id="btn-call" onclick="act('call')">跟注</button>
+          <button class="primary" id="btn-raise" onclick="actRaise()">加注</button>
+          <button id="btn-allin" onclick="act('allin')">全下</button>
+        </div>
+      </div>
+      <div id="ctrl-btns">
+        <button id="btn-borrow" style="display:none" onclick="borrow()">借入筹码</button>
+        <button id="btn-runit1" style="display:none" onclick="voteRunIt(1)">跑一次</button>
+        <button id="btn-runit2" style="display:none" class="primary" onclick="voteRunIt(2)">跑两次</button>
+        <button id="btn-show1" style="display:none" onclick="showCards([0])">亮第1张</button>
+        <button id="btn-show2" style="display:none" onclick="showCards([1])">亮第2张</button>
+        <button id="btn-showall" style="display:none" onclick="showCards([0,1])">全亮</button>
+        
+      </div>
+      <button id="btn-start" class="primary" style="display:none" onclick="sendStart()">开始发牌</button>
+      <button id="btn-addbot-easy" style="display:none" onclick="addBot('easy')">＋ 入门AI</button>
+      <button id="btn-addbot-pro" style="display:none" onclick="addBot('pro')">＋ 业余AI</button>
+      <button id="btn-addbot-semi" style="display:none" onclick="addBot('semi')">＋ 半职业AI</button>
+      <button id="btn-addbot-master" style="display:none" onclick="addBot('master')">＋ 职业 AI 2.0</button>
+      <button id="btn-addbot-elite" class="primary" style="display:none" onclick="addBot('elite')">＋ 大师 AI</button>
+    </div>
+  </div>
+</div>
+<script src="table.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
+

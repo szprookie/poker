@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="lobby" style="display:none">
+    <input id="name-input"><input id="code-input"><div id="lobby-msg"></div>
+  </div>
+  <div id="table-screen">
+    <header id="table-header">
+      <span>房间 <b id="room-code"></b></span>
+      <span id="stage-label"></span>
+    </header>
+    <div id="table-wrap">
+      <div id="table">
+        <div id="pot-center"></div>
+        <div id="board"></div>
+        <div id="win-banner"></div>
+        <div id="turn-banner" style="display:none">🔔 轮到你行动了！</div>
+        <div id="seats"></div>
+      </div>
+      <div id="chat">
+        <div id="chat-log"></div>
+        <div id="chat-input-row"><input id="chat-input"><button>发</button></div>
+      </div>
+    </div>
+    <div id="controls">
+      <div id="ctrl-msg"></div>
+      <div id="ctrl-btns">
+        <button class="danger" id="btn-fold">弃牌</button>
+        <button id="btn-check">过牌</button>
+        <button class="primary" id="btn-call">跟注</button>
+        <input type="number" id="raise-amount" value="40">
+        <button class="primary" id="btn-raise">加注</button>
+        <button class="danger" id="btn-allin">全下</button>
+        <button id="btn-borrow" style="display:none">💳 借入筹码</button>
+        <button id="btn-runit1" style="display:none">跑一次</button>
+        <button id="btn-runit2" style="display:none">跑两次</button>
+        <button id="btn-show1" style="display:none">亮第1张</button>
+        <button id="btn-show2" style="display:none">亮第2张</button>
+        <button id="btn-showall" style="display:none">全亮</button>
+      </div>
+      <button id="btn-start" style="display:none">开始发牌</button>
+    </div>
+  </div>
+</div>
+<script src="client.js"></script>
+<script>
+window.onerror = function (m, s, l) { document.getElementById('ctrl-msg').textContent = 'JSERROR: ' + m + ' @' + l; };
+// 用假数据渲染牌桌，验证界面
+myId = 'p2'; roomCode = '8866';
+showTable();
+state = {
+  type: 'state', code: '8866', you: 'p2', stage: 'flop', dealer: 0,
+  board: ['Ah', 'Kd', '7s'], pot: 120, currentBet: 40, minRaise: 10, currentTurn: 1,
+  lastWinners: null,
+  logs: ['张三 下小盲 5', '李四 下大盲 10', '—— flop ——', '张三 下注 40', '李四 跟注 40'],
+  players: [
+    { id: 'p1', name: '张三', chips: 960, bet: 40, folded: false, allIn: false, connected: true, profit: -40, hand: ['??', '??'], lastAction: '跟注 40' },
+    { id: 'p2', name: '李四', chips: 920, bet: 0, folded: false, allIn: false, connected: true, profit: -80, hand: ['As', 'Qh'], lastAction: '过牌' },
+    { id: 'p3', name: '王五', chips: 1000, bet: 0, folded: true, allIn: false, connected: true, profit: 0, hand: ['??', '??'], lastAction: '弃牌' }
+  ]
+};
+renderTable();
+document.title = 'rendered';
+</script>
+</body>
+</html>
